@@ -1,69 +1,149 @@
 @extends('layouts.app')
 
 @section('content')
-<style>
-    .btn-pink { background-color:#ff4f9a; color:white; }
-    .btn-pink:hover { background-color:#e74385; color:white; }
-</style>
-
 <div class="container py-4">
 
-    {{-- JUDUL TENGAH --}}
-    <h3 class="fw-bold text-pink text-center mb-3">Data Menu</h3>
+    <h2 class="fw-bold mb-4">🍽️ Daftar Menu</h2>
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body">
+    {{-- ================= MAKANAN ================= --}}
+    <h4 class="mt-4">🍔 Makanan</h4>
+    <div class="row">
+        @forelse ($makanan as $menu)
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 shadow-sm border-0">
 
-            <table class="table table-hover align-middle text-center">
+                    {{-- GAMBAR --}}
+                    @php
+                        $gambarMenu = $menu->gambar;
+                        $gambarKategori = $menu->category->gambar ?? null;
+                    @endphp
 
-                {{-- TOMBOL DI DALAM TABEL --}}
-                <tr>
-                    <td colspan="5" class="text-end pb-3">
-                        <a href="{{ route('menus.create') }}" class="btn btn-pink">
-                            Tambah Menu
-                        </a>
-                    </td>
-                </tr>
+                    @if ($gambarMenu)
+                        <img src="{{ asset('storage/'.$gambarMenu) }}"
+                             class="card-img-top"
+                             style="height:180px;object-fit:cover;">
+                    @elseif ($gambarKategori)
+                        <img src="{{ asset('storage/'.$gambarKategori) }}"
+                             class="card-img-top"
+                             style="height:180px;object-fit:cover;">
+                    @else
+                        <div class="d-flex align-items-center justify-content-center bg-light"
+                             style="height:180px;">
+                            <span class="text-muted">No Image</span>
+                        </div>
+                    @endif
 
-                <thead class="table-light">
-                    <tr>
-                        <th>Nama Menu</th>
-                        <th>Harga</th>
-                        <th>Kategori</th>
-                        <th>Gambar</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+                    <div class="card-body text-center">
+                        <h6 class="fw-bold">{{ $menu->nama_menu }}</h6>
+                        <p class="text-muted mb-1">
+                            Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                        </p>
+                        <span class="badge bg-pink">
+                            {{ $menu->category->nama_kategori ?? '-' }}
+                        </span>
+                    </div>
 
-                @foreach ($menus as $m)
-                <tr>
-                    <td>{{ $m->nama_menu }}</td>
-                    <td>Rp {{ number_format($m->harga) }}</td>
-                    <td>{{ $m->category->nama_kategori }}</td>
-                    <td>
-                        @if ($m->gambar)
-                            <img src="{{ asset('storage/'.$m->gambar) }}" width="80" class="rounded shadow">
-                        @endif
-                    </td>
-                    <td>
-                        <a href="{{ route('menus.show', $m->id) }}" class="btn btn-info btn-sm">Detail</a>
-                        <a href="{{ route('menus.edit', $m->id) }}" class="btn btn-warning btn-sm">Edit</a>
-
-                        <form action="{{ route('menus.destroy', $m->id) }}" method="POST" class="d-inline">
-                            @csrf
-                            @method('DELETE')
-                            <button onclick="return confirm('Yakin ingin menghapus?')" 
-                                    class="btn btn-danger btn-sm">
-                                Hapus
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-                @endforeach
-
-            </table>
-
-        </div>
+                </div>
+            </div>
+        @empty
+            <p class="text-muted ms-3">Belum ada menu makanan</p>
+        @endforelse
     </div>
+
+    {{-- ================= MINUMAN ================= --}}
+    <h4 class="mt-4">🍹 Minuman</h4>
+    <div class="row">
+        @forelse ($minuman as $menu)
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+
+                    @php
+                        $gambarMenu = $menu->gambar;
+                        $gambarKategori = $menu->category->gambar ?? null;
+                    @endphp
+
+                    @if ($gambarMenu)
+                        <img src="{{ asset('storage/'.$gambarMenu) }}"
+                             class="card-img-top"
+                             style="height:180px;object-fit:cover;">
+                    @elseif ($gambarKategori)
+                        <img src="{{ asset('storage/'.$gambarKategori) }}"
+                             class="card-img-top"
+                             style="height:180px;object-fit:cover;">
+                    @else
+                        <div class="d-flex align-items-center justify-content-center bg-light"
+                             style="height:180px;">
+                            <span class="text-muted">No Image</span>
+                        </div>
+                    @endif
+
+                    <div class="card-body text-center">
+                        <h6 class="fw-bold">{{ $menu->nama_menu }}</h6>
+                        <p class="text-muted mb-1">
+                            Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                        </p>
+                        <span class="badge bg-pink">
+                            {{ $menu->category->nama_kategori ?? '-' }}
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+        @empty
+            <p class="text-muted ms-3">Belum ada menu minuman</p>
+        @endforelse
+    </div>
+
+    {{-- ================= DESSERT ================= --}}
+    <h4 class="mt-4">🍰 Dessert</h4>
+    <div class="row">
+        @forelse ($dessert as $menu)
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+
+                    @php
+                        $gambarMenu = $menu->gambar;
+                        $gambarKategori = $menu->category->gambar ?? null;
+                    @endphp
+
+                    @if ($gambarMenu)
+                        <img src="{{ asset('storage/'.$gambarMenu) }}"
+                             class="card-img-top"
+                             style="height:180px;object-fit:cover;">
+                    @elseif ($gambarKategori)
+                        <img src="{{ asset('storage/'.$gambarKategori) }}"
+                             class="card-img-top"
+                             style="height:180px;object-fit:cover;">
+                    @else
+                        <div class="d-flex align-items-center justify-content-center bg-light"
+                             style="height:180px;">
+                            <span class="text-muted">No Image</span>
+                        </div>
+                    @endif
+
+                    <div class="card-body text-center">
+                        <h6 class="fw-bold">{{ $menu->nama_menu }}</h6>
+                        <p class="text-muted mb-1">
+                            Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                        </p>
+                        <span class="badge bg-pink">
+                            {{ $menu->category->nama_kategori ?? '-' }}
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+        @empty
+            <p class="text-muted ms-3">Belum ada dessert</p>
+        @endforelse
+    </div>
+
 </div>
+
+<style>
+.bg-pink {
+    background-color: #ff4f9a;
+    color: #fff;
+}
+</style>
 @endsection

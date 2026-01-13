@@ -6,16 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class Menu extends Model
 {
+    protected $table = 'menus';
+
     protected $fillable = [
         'nama_menu',
-        'deskripsi',
+        'category_id',
         'harga',
-        'kategori_id',
-        'gambar',
+        'deskripsi',
+        'gambar'
     ];
 
-    public function category()
-    {
-        return $this->belongsTo(Category::class, 'kategori_id');
-    }
+ public function category()
+{
+    return $this->belongsTo(Category::class, 'category_id');
+}
+
 }

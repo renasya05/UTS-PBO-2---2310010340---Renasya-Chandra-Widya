@@ -1,55 +1,67 @@
 @extends('layouts.app')
 
 @section('content')
-<style>
-    .btn-pink { background-color:#ff4f9a; color:white; }
-    .btn-pink:hover { background-color:#e74385; color:white; }
-</style>
 
-<div class="container py-4">
+<h1 class="text-2xl font-bold text-pink-600 mb-6">
+    Tambah Menu
+</h1>
 
-    <h3 class="fw-bold mb-3">Tambah Menu</h3>
+<form action="{{ route('menus.store') }}"
+      method="POST"
+      enctype="multipart/form-data"
+      class="bg-white p-6 rounded-xl shadow max-w-xl">
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body">
+    @csrf
 
-            <form action="{{ route('menus.store') }}" method="POST" enctype="multipart/form-data">
-                @csrf
-
-                <div class="mb-3">
-                    <label class="form-label">Nama Menu</label>
-                    <input type="text" name="nama_menu" class="form-control" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Deskripsi</label>
-                    <textarea name="deskripsi" class="form-control"></textarea>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Harga</label>
-                    <input type="number" name="harga" class="form-control" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Kategori</label>
-                    <select name="kategori_id" class="form-select" required>
-                        <option value="">-- Pilih --</option>
-                        @foreach ($categories as $c)
-                            <option value="{{ $c->id }}">{{ $c->nama_kategori }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Gambar Menu</label>
-                    <input type="file" name="gambar" class="form-control">
-                </div>
-
-                <button class="btn btn-pink">Simpan</button>
-            </form>
-
-        </div>
+    <!-- Nama -->
+    <div class="mb-4">
+        <label class="block font-medium">Nama Menu</label>
+        <input type="text" name="nama_menu"
+               class="w-full border rounded p-2"
+               required>
     </div>
-</div>
+
+    <!-- Kategori -->
+    <div class="mb-4">
+        <label class="block font-medium">Kategori</label>
+        <select name="kategori_id" class="w-full border rounded p-2" required>
+            <option value="">-- Pilih Kategori --</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}">
+                    {{ $category->nama_kategori }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+    <!-- Harga -->
+    <div class="mb-4">
+        <label class="block font-medium">Harga</label>
+        <input type="number" name="harga"
+               class="w-full border rounded p-2"
+               required>
+    </div>
+
+    <!-- DESKRIPSI -->
+    <div class="mb-4">
+        <label class="block font-medium">Deskripsi</label>
+        <textarea name="deskripsi"
+                  class="w-full border rounded p-2"
+                  rows="3"
+                  placeholder="Contoh: Burger keju dengan saus spesial 🍔"></textarea>
+    </div>
+
+    <!-- Gambar -->
+    <div class="mb-4">
+        <label class="block font-medium">Gambar</label>
+        <input type="file" name="gambar">
+    </div>
+
+    <button type="submit"
+            style="background:pink;padding:10px 20px;border-radius:8px;">
+        Simpan
+    </button>
+
+</form>
+
 @endsection

@@ -8,79 +8,134 @@ use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
+    /**
+     * TAMPILKAN SEMUA MENU (DIPISAH PER KATEGORI)
+     */
     public function index()
     {
-        $menus = Menu::with('category')->get();
-        return view('menus.index', compact('menus'));
+        $makanan = Menu::with('category')
+            ->whereHas('category', function ($q) {
+                $q->where('nama_kategori', 'Makanan');
+            })
+            ->get();
+
+        $minuman = Menu::with('category')
+            ->whereHas('category', function ($q) {
+                $q->where('nama_kategori', 'Minuman');
+            })
+            ->get();
+
+        $dessert = Menu::with('category')
+            ->whereHas('category', function ($q) {
+                $q->where('nama_kategori', 'Dessert');
+            })
+            ->get();
+
+        return view('menus.index', compact('makanan', 'minuman', 'dessert'));
     }
 
+    /**
+     * FORM TAMBAH MENU
+     */
     public function create()
     {
-        $categories = Category::all();
+        $categories = Category::orderBy('nama_kategori')->get();
         return view('menus.create', compact('categories'));
     }
 
+    /**
+     * SIMPAN MENU BARU
+     */
     public function store(Request $request)
     {
         $request->validate([
-            'nama_menu' => 'required',
-            'harga' => 'required|numeric',
-            'kategori_id' => 'required',
-            'gambar' => 'image|mimes:jpg,jpeg,png|max:2048'
+            'nama_menu'   => 'required|string|max:255',
+            'kategori_id' => 'required|exists:categories,id',
+            'harga'       => 'required|numeric|min:0',
+            'deskripsi'   => 'nullable|string',
+            'gambar'      => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $data = $request->all();
+        $gambarPath = null;
 
+        // Upload gambar menu (opsional)
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('menu', 'public');
+            $gambarPath = $request->file('gambar')->store('menus', 'public');
         }
 
-        Menu::create($data);
+        Menu::create([
+            'nama_menu'   => $request->nama_menu,
+            'category_id' => $request->kategori_id,
+            'harga'       => $request->harga,
+            'deskripsi'   => $request->deskripsi,
+            'gambar'      => $gambarPath,
+        ]);
 
-        return redirect()->route('menus.index')->with('success', 'Menu berhasil ditambahkan');
+        return redirect()
+            ->route('menus.index')
+            ->with('success', 'Menu berhasil ditambahkan 💗');
     }
 
-        public function show(Menu $menu)
+    /**
+     * DETAIL MENU
+     */
+    public function show(Menu $menu)
     {
+        // Pastikan kategori ikut ter-load
+        $menu->load('category');
+
         return view('menus.show', compact('menu'));
     }
 
+    /**
+     * FORM EDIT MENU
+     */
     public function edit(Menu $menu)
     {
-        $categories = Category::all();
+        $categories = Category::orderBy('nama_kategori')->get();
         return view('menus.edit', compact('menu', 'categories'));
     }
 
+    /**
+     * UPDATE MENU
+     */
     public function update(Request $request, Menu $menu)
     {
-    $request->validate([
-        'nama_menu' => 'required',
-        'harga' => 'required|numeric',
-        'kategori_id' => 'required',
-        'gambar' => 'image|mimes:jpg,jpeg,png|max:2048'
-    ]);
+        $request->validate([
+            'nama_menu'   => 'required|string|max:255',
+            'kategori_id' => 'required|exists:categories,id',
+            'harga'       => 'required|numeric|min:0',
+            'deskripsi'   => 'nullable|string',
+            'gambar'      => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
 
-    $data = $request->all();
-
-    if ($request->hasFile('gambar')) {
-
-        // Hapus file lama (opsional)
-        if ($menu->gambar && file_exists(storage_path('app/public/'.$menu->gambar))) {
-            unlink(storage_path('app/public/'.$menu->gambar));
+        // Jika upload gambar baru
+        if ($request->hasFile('gambar')) {
+            $menu->gambar = $request->file('gambar')->store('menus', 'public');
         }
 
-        $data['gambar'] = $request->file('gambar')->store('menu', 'public');
+        $menu->update([
+            'nama_menu'   => $request->nama_menu,
+            'category_id' => $request->kategori_id,
+            'harga'       => $request->harga,
+            'deskripsi'   => $request->deskripsi,
+            'gambar'      => $menu->gambar,
+        ]);
+
+        return redirect()
+            ->route('menus.index')
+            ->with('success', 'Menu berhasil diperbarui 💗');
     }
 
-    $menu->update($data);
-
-    return redirect()->route('menus.index')->with('success', 'Menu berhasil diperbarui');
-    }
-    public function destroy($id)
+    /**
+     * HAPUS MENU
+     */
+    public function destroy(Menu $menu)
     {
-        $menu = Menu::findOrFail($id);
         $menu->delete();
 
-        return redirect()->route('menu.index')->with('success', 'Menu berhasil dihapus');
+        return redirect()
+            ->route('menus.index')
+            ->with('success', 'Menu berhasil dihapus 💗');
     }
 }

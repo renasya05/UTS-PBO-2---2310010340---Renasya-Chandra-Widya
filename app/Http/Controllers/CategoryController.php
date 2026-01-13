@@ -21,17 +21,37 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_kategori' => 'required'
+            'nama_kategori' => 'required|string|max:100',
         ]);
 
         Category::create($request->all());
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil ditambahkan');
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil ditambahkan');
     }
-    public function destroy($id)
+
+    public function edit(Category $category)
     {
-        $category = Category::findOrFail($id);
+        return view('categories.edit', compact('category'));
+    }
+
+    public function update(Request $request, Category $category)
+    {
+        $request->validate([
+            'nama_kategori' => 'required|string|max:100',
+        ]);
+
+        $category->update($request->all());
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil diupdate');
+    }
+
+    public function destroy(Category $category)
+    {
         $category->delete();
 
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil dihapus');
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil dihapus');
     }
 }
